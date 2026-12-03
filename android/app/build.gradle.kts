@@ -578,6 +578,12 @@ tasks.withType<Test> {
     // on a re-run. This is a ceiling and not an allocation: it adds room and does not locate
     // what holds the stubs.
     maxHeapSize = "2g"
+    // Experiment on a fork only: the suite took 25 minutes of wall clock in the
+    // single JVM below on a 4-core runner. One worker per core, each a separate
+    // JVM, so maxHeapSize above is a per-worker ceiling. Fixtures take ephemeral
+    // ports and @TempDir paths, and no test writes a hardcoded /tmp location, so
+    // forks should not collide.
+    maxParallelForks = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
     // MockK needs reflective access to Files internals for publication failure tests,
     // to UUID's for temporary name collisions, and to ZIP internals for the extraction barrier.
     jvmArgs(
