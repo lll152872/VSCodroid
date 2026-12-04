@@ -330,7 +330,7 @@ android {
             //
             // The default debug key is made by whichever machine runs the build,
             // so two builds of the same commit carry different certificates and
-            // the second one installs only after uninstalling the first — which
+            // the second one installs only after uninstalling the first, which
             // takes the app's data with it. A debug build is what gets put on a
             // phone here, every time a change is tried, so that cost was paid on
             // every update. The keystore in signing.properties (or in the CI

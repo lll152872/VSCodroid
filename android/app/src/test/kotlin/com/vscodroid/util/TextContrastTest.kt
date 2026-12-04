@@ -181,7 +181,7 @@ class TextContrastTest {
         }
         // A rounded rectangle drawn under a label: what it paints is its solid
         // colour, and that is the ground the label sits on. Only that shape of
-        // drawable is read here — a gradient or a selector has no single ground and
+        // drawable is read here, a gradient or a selector has no single ground and
         // has to be taught separately rather than guessed at.
         ref.startsWith("@drawable/") -> {
             val name = ref.removePrefix("@drawable/")

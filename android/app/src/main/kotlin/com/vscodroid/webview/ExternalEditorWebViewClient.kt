@@ -17,7 +17,7 @@ import com.vscodroid.util.CrashReporter
  * of that server's paths may become the page, rewrites CDN hosts onto it so the
  * editor works offline, and holds a folder behind a trust question. None of that
  * applies to somebody else's server. Its assets are its own, its folders are its
- * own, and there is nothing to rewrite — applying those rules here would refuse
+ * own, and there is nothing to rewrite, applying those rules here would refuse
  * its pages and point its resources at a port that is not serving them.
  *
  * What is left is the part a browser does: stay on the editor's origin, hand

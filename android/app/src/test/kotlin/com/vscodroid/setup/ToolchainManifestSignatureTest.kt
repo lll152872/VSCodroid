@@ -384,7 +384,7 @@ class ToolchainManifestSignatureTest {
      * The two tests that use [signer] are an interop check between the script and the reader in this
      * app, and the script is a POSIX tool: it is given a path, it hands it to `openssl`, and every
      * host spells an absolute path differently. Under Windows the JVM's `bash` is whichever one
-     * `PATH` finds first — MSYS, WSL, or the WindowsApps stub — and each answers "not a directory"
+     * `PATH` finds first, MSYS, WSL, or the WindowsApps stub, and each answers "not a directory"
      * for a path another accepts, so a failure there would be a statement about the host's shell and
      * not about the script or the reader. CI runs them on Linux, which is where the release is cut.
      */

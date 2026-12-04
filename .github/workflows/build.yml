@@ -451,7 +451,7 @@ jobs:
       # Without it Gradle falls back to the default debug key, which every
       # machine and every runner makes for itself: two builds of the same commit
       # then carry different certificates, and installing the second one over the
-      # first is refused until the first is uninstalled — which takes the app's
+      # first is refused until the first is uninstalled, which takes the app's
       # data with it. That is the whole of what a person installing these builds
       # noticed. The same secrets release.yml signs a release with, so an APK
       # from here and a release APK are the same certificate.

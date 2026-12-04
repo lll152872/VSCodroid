@@ -2015,8 +2015,8 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     /**
      * Hands a download from a foreign editor to the platform.
      *
-     * `blob:` and `data:` cannot be fetched by the download manager — the bytes
-     * only exist in the page — and code-server's own export buttons use blob
+     * `blob:` and `data:` cannot be fetched by the download manager, the bytes
+     * only exist in the page, and code-server's own export buttons use blob
      * URLs. Those are refused out loud rather than silently, because a tap that
      * does nothing is the state this listener exists to avoid.
      */
@@ -2310,9 +2310,9 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
      *
      * The workbench hides its title bar and its status bar on a phone, and
      * Terminal > New Terminal and File > Open Folder live in the first two
-     * menus, so the panel used to have one route in — the `^`` key on the extra
+     * menus, so the panel used to have one route in, the `^`` key on the extra
      * key row's shortcuts page, two gestures away and only alive while the
-     * keyboard is up — and opening another folder had none outside the command
+     * keyboard is up, and opening another folder had none outside the command
      * palette, which needs the keyboard and a command name remembered.
      *
      * The terminal press is the same one that key sends: Ctrl+` injected at the
@@ -2428,7 +2428,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                     AppNotices.showNotice(this, getString(R.string.external_editor_address_invalid), Toast.LENGTH_LONG)
                     // Asked again rather than closed: an address this app cannot
                     // open used to be stored and handed to loadUrl, which does
-                    // nothing with a string that is not a URL — the window went
+                    // nothing with a string that is not a URL, the window went
                     // blank and stayed blank, with no error to react to and no
                     // dialog to correct it in.
                     showExternalEditorAddressDialog()
@@ -2508,8 +2508,8 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     /**
      * Loads the configured address, or says why it cannot be loaded.
      *
-     * Every route into a foreign editor goes through here — the first load, the
-     * menu's Reload and the failure page's Retry — because they all end in the
+     * Every route into a foreign editor goes through here, the first load, the
+     * menu's Reload and the failure page's Retry, because they all end in the
      * same `loadUrl`, and a string that is not a URL makes that call do nothing
      * at all: no request, no error, a blank window. The failure page is what the
      * person can act on, and it offers the address box the bad value came from.
@@ -2531,7 +2531,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
      * A page rather than a dialog: the address is what the person has to check,
      * and a dialog is dismissed by the next tap on the editor that then shows a
      * blank window again. The links are navigations because this page has no
-     * bridge — the same reason the bundled error pages use links.
+     * bridge, the same reason the bundled error pages use links.
      */
     private fun showExternalEditorFailure(address: String, detail: String) {
         if (isFinishing || isDestroyed) return
@@ -4454,7 +4454,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
          * The default is the code-server a Termux install serves on loopback: the
          * person's own backend, in place of a second copy unpacked into this app.
          * Absent reads as that default, so only an explicit empty value chooses the
-         * bundled server — an uninstall-cleared preference must not silently put a
+         * bundled server, an uninstall-cleared preference must not silently put a
          * second server back on the device.
          */
         internal const val KEY_EXTERNAL_EDITOR_URL = "external_editor_url"

@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
  *
  * The workbench's own File > Open Folder is in a menu bar a phone does not draw,
  * and what it opens is a path field, so on a device the only way to reach another
- * folder was the command palette — which needs the keyboard up and a command name
+ * folder was the command palette, which needs the keyboard up and a command name
  * known by heart. This is the same choice as a list, opened by a control that is
  * on screen whenever the keyboard is down.
  *
@@ -43,7 +43,7 @@ internal fun MainActivity.showWorkspacePicker() {
     // it. Offering the list before that only produces a load that is refused.
     // The way back to an editor somebody else runs is still offered: "Use the
     // built-in server" is one tap away in the other mode's menu, and without
-    // this line going back the other way had no route at all — the address box
+    // this line going back the other way had no route at all, the address box
     // it needs is only reachable from the menu that mode draws.
     val port = serverPort
     if (port == 0) {
@@ -92,7 +92,7 @@ internal fun MainActivity.showWorkspacePicker() {
  * every step means what is shown is what is there.
  *
  * The listing is the app's own access, so a device folder that was never copied in
- * does not appear here — that route is the system picker, and the two are separate
+ * does not appear here, that route is the system picker, and the two are separate
  * entries in the chooser above for exactly this reason.
  */
 internal fun MainActivity.showFolderBrowser(directory: File, port: Int) {
