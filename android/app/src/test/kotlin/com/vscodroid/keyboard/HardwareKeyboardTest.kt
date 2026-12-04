@@ -74,7 +74,13 @@ class HardwareKeyboardTest {
                         start.startsWith("//") || start.startsWith("*") || start.startsWith("/*")
                     }
                     .filter { (_, line) -> declaration.containsMatchIn(line) }
-                    .map { (i, line) -> "${file.path}:${i + 1}: ${line.trim()}" }
+                    // Forward slashes whatever the host: the pinned files below are
+                    // written the way the repository writes them, and a Windows
+                    // checkout lists them with backslashes, so a plain `startsWith`
+                    // found none of them and said the override had gone.
+                    .map { (i, line) ->
+                        "${file.path.replace(File.separatorChar, '/')}:${i + 1}: ${line.trim()}"
+                    }
             }
             .toList()
     }

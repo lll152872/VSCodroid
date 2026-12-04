@@ -107,12 +107,20 @@ class HardwareTypingWiringTest {
                 "command says the row is shown while it stays put away until a finger lifts",
         )
         // onConfigurationChanged hands everything after the framework's part to configurationChanged.
+        //
+        // One assignment answers both directions, which is why it is pinned as an
+        // expression and not as two branches: the row stands aside while a keyboard
+        // is attached, and comes back when the configuration reports none again. A
+        // keyboard that went away leaving the row put away is the failure this
+        // names, and so is one that is attached and met by the row anyway.
         val config = SourceScan.body(activity, "private fun configurationChanged(")
         assertTrue(
-            Regex("""newConfig\.keyboard == Configuration\.KEYBOARD_NOKEYS[\s\S]*hiddenForHardwareKeyboard = false""")
-                .containsMatchIn(config),
-            "a hardware keyboard that went away no longer gives the row back, so a person left " +
-                "on the soft keyboard has none until they touch the editor",
+            Regex(
+                """extraKeyRow\?\.hiddenForHardwareKeyboard =\s*newConfig\.keyboard != Configuration\.KEYBOARD_NOKEYS"""
+            ).containsMatchIn(config),
+            "a hardware keyboard that went away no longer gives the row back, or one that is " +
+                "attached is met by the row anyway: the assign no longer reads the keyboard from " +
+                "the new configuration",
         )
     }
 

@@ -441,18 +441,20 @@ class ExtraKeyRow @JvmOverloads constructor(
         }
 
     /**
-     * Whether the last key typed came from a hardware keyboard and no finger has
-     * left the screen since, as `MainActivity` tells it through [HardwareTyping].
+     * Whether the row is standing aside for a hardware keyboard, as `MainActivity`
+     * tells it: attached, or typed on since the last finger left the screen.
      *
-     * The same row-off decision as [hiddenByUser], reached automatically for the
-     * length of a run of typing: the row repeats keys a hardware keyboard has, and
-     * a soft keyboard kept up beside one gave it height of the editor for
-     * nothing. Transient where that one is persisted, because it is what the row
-     * does for now and not a choice, so a restart starts with the row where the
-     * soft keyboard puts it. It folds into the one decision below for the same
-     * reason the other does: leaving by the door the keyboard going away uses
-     * dismisses the alternates window and clears a latched modifier on the page as
-     * well as on the row.
+     * The same row-off decision as [hiddenByUser], reached automatically while a
+     * keyboard other than the screen's is there: the row repeats keys that keyboard
+     * has, and a soft keyboard kept up beside one gave it height out of the editor
+     * for nothing. A finger on the screen brings it back when the typing is the only
+     * evidence of a keyboard, and not when the configuration reports one attached,
+     * because then the touch is how someone places the caret. Transient where
+     * [hiddenByUser] is persisted, because it is what the row does for now and not a
+     * choice. It folds into the one decision below for the same reason the other
+     * does: leaving by the door the keyboard going away uses dismisses the
+     * alternates window and clears a latched modifier on the page as well as on the
+     * row.
      */
     var hiddenForHardwareKeyboard = false
         set(value) {
