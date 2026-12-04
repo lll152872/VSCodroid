@@ -2328,7 +2328,18 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         floatingButtons = container
         val terminal = findViewById<View>(R.id.terminalButton)
         terminal.setOnClickListener {
-            extraKeyRow?.keyInjector?.injectKey("`", ctrlKey = true, toWorkbench = true)
+            val injector = extraKeyRow?.keyInjector
+            if (externalEditorUrl() != null) {
+                // Not Ctrl+`, which the editor this app connects to does not bind
+                // to the panel: the IntelliJ keymap extension maps it to the colour
+                // theme picker, as IntelliJ itself does, and Alt+F12 to the
+                // terminal. Ctrl+Alt+T is bound in that server's keybindings.json
+                // for this button, so it means one thing whatever keymap is
+                // installed there.
+                injector?.injectKey("t", ctrlKey = true, altKey = true, toWorkbench = true)
+            } else {
+                injector?.injectKey("`", ctrlKey = true, toWorkbench = true)
+            }
         }
         val open = findViewById<View>(R.id.openButton)
         open.setOnClickListener {

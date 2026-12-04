@@ -809,6 +809,16 @@ class SplashActivity : AppCompatActivity() {
     private fun shouldShowPicker(): Boolean {
         if (downloadQueueRunning) return false
         val prefs = getSharedPreferences("vscodroid", MODE_PRIVATE)
+        // Nothing to pick when the editor is somebody else's: the toolchains this
+        // offers are unpacked into this app's own tree and used by the bundled
+        // server, which is not started in that mode. Offering them would cost a
+        // first run a few hundred megabytes of downloads for a language the
+        // backend already has, and answer it for an editor that never reads it.
+        val external = prefs.getString(
+            MainActivity.KEY_EXTERNAL_EDITOR_URL,
+            MainActivity.DEFAULT_EXTERNAL_EDITOR_URL,
+        )?.trim().orEmpty()
+        if (external.isNotEmpty()) return false
         return !prefs.getBoolean("toolchain_picker_shown", false)
     }
 
