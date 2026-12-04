@@ -446,8 +446,39 @@ jobs:
       - name: Check the welcome screen states nothing that goes stale
         run: python3 scripts/check-welcome-claims.py
 
+      # The keystore the APK is signed with, when the repository has one.
+      #
+      # Without it Gradle falls back to the default debug key, which every
+      # machine and every runner makes for itself: two builds of the same commit
+      # then carry different certificates, and installing the second one over the
+      # first is refused until the first is uninstalled — which takes the app's
+      # data with it. That is the whole of what a person installing these builds
+      # noticed. The same secrets release.yml signs a release with, so an APK
+      # from here and a release APK are the same certificate.
+      #
+      # Absent secrets leave the build on the default debug key rather than
+      # failing: this workflow is also the one a fork runs.
+      - name: Use the repository's signing key, if there is one
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "no KEYSTORE_BASE64 secret; this APK will carry the default debug key"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/keystore.jks
+          if [ ! -s android/keystore.jks ]; then
+            echo "::error::KEYSTORE_BASE64 decoded to nothing; it is unset or empty"
+            exit 1
+          fi
+
       - name: Build debug APK
         working-directory: android
+        env:
+          VSCODROID_KEYSTORE_FILE: ${{ github.workspace }}/android/keystore.jks
+          VSCODROID_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VSCODROID_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          VSCODROID_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleDebug
 
       # First-run setup opens an asset entry to learn that it is a file and

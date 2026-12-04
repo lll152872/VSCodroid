@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 import javax.inject.Inject
 import org.gradle.api.file.ConfigurableFileCollection
@@ -14,6 +15,24 @@ val signingProps = Properties()
 rootProject.file("signing.properties").takeIf { it.exists() }?.inputStream()?.use { signingProps.load(it) }
 fun signingProp(key: String, envVar: String, fallback: String = "") =
     signingProps.getProperty(key) ?: providers.environmentVariable(envVar).orNull ?: fallback
+
+/**
+ * Whether there is a keystore here to sign a build with.
+ *
+ * The path is read the same three ways [signingProp] reads it, and the file has
+ * to be behind it: a path configured on a machine that no longer holds the
+ * keystore is the shape a stale setup has, and a build should fall back to the
+ * default debug key rather than fail on it. The password is checked with the
+ * path because a keystore nobody can open is the same as no keystore at all.
+ */
+fun releaseKeystoreConfigured(): Boolean {
+    val path = signingProp(
+        "storeFile", "VSCODROID_KEYSTORE_FILE",
+        "${providers.systemProperty("user.home").orNull ?: ""}/vscodroid-release.jks",
+    )
+    return File(path).isFile &&
+        signingProp("storePassword", "VSCODROID_KEYSTORE_PASSWORD").isNotEmpty()
+}
 
 val androidDir = rootProject.projectDir
 val appJniLibsDir = file("src/main/jniLibs/arm64-v8a")
@@ -307,6 +326,24 @@ android {
             isMinifyEnabled = false
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // Signed with the release key when there is one, the way a release is.
+            //
+            // The default debug key is made by whichever machine runs the build,
+            // so two builds of the same commit carry different certificates and
+            // the second one installs only after uninstalling the first — which
+            // takes the app's data with it. A debug build is what gets put on a
+            // phone here, every time a change is tried, so that cost was paid on
+            // every update. The keystore in signing.properties (or in the CI
+            // secrets, decoded to android/keystore.jks) is the same one the
+            // release is signed with, which makes an update an update.
+            //
+            // Falls back to the default debug key when no keystore is configured,
+            // so a checkout without the secrets still builds.
+            signingConfig = if (releaseKeystoreConfigured()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             // Which of the 2000-odd unit tests actually reach a line, answered by
             // the tooling already in the Android plugin rather than by adding a
             // coverage plugin: this switch makes the debug unit-test task emit
