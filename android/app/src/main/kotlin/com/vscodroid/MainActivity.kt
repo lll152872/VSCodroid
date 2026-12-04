@@ -1986,6 +1986,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                         }
                     },
                     onMainFrameError = { detail -> showExternalEditorFailure(external, detail) },
+                    onRenderProcessGone = { recreateWebView() },
                 )
                 wv.loadUrl(external)
             } else {

@@ -2,11 +2,13 @@ package com.vscodroid.webview
 
 import android.net.Uri
 import android.net.http.SslError
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.vscodroid.util.CrashReporter
 
 /**
  * The client for an editor this app does not run.
@@ -31,7 +33,22 @@ class ExternalEditorWebViewClient(
     private val onControl: (String) -> Unit,
     /** Why the page could not be loaded; the text the failure page shows. */
     private val onMainFrameError: (String) -> Unit,
+    /** The renderer died. Answered true, because the alternative is this app dying with it. */
+    private val onRenderProcessGone: () -> Unit,
 ) : WebViewClient() {
+
+    /**
+     * A renderer that dies takes every WebView in the process with it, and the
+     * platform's answer when nobody handles this is to kill the app. The bundled
+     * client handles it by rebuilding the view; this one hands the same event to
+     * the same place, so a crash in the editor costs a reload rather than the
+     * session.
+     */
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail?): Boolean {
+        detail?.let { CrashReporter.recordRendererDeath(view.context, it) }
+        onRenderProcessGone()
+        return true
+    }
 
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         val url = request.url
