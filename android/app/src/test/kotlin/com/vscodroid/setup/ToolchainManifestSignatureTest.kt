@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -363,12 +364,35 @@ class ToolchainManifestSignatureTest {
     /**
      * Runs `scripts/sign-toolchain-manifest.sh` from the repository root. The signing secret is taken
      * out of its environment whatever the host has: nothing here may sign with a real key.
+     *
+     * Paths go over as `/`-separated, because the script is bash and runs under whatever bash the
+     * host has. On Windows that bash is either MSYS, which reads `C:\tmp\x` as escapes and then
+     * writes a file named after what is left, or the WSL one, which does not know the drive at all.
+     * Both left two private keys in the repository root on every run, named after the mangled path.
      */
     private fun signer(vararg args: String): Pair<Int, String> {
-        val builder = ProcessBuilder("bash", "scripts/sign-toolchain-manifest.sh", *args)
+        val posixArgs = args.map { it.replace('\\', '/') }.toTypedArray()
+        val builder = ProcessBuilder("bash", "scripts/sign-toolchain-manifest.sh", *posixArgs)
             .directory(File("../..")).redirectErrorStream(true)
         builder.environment().remove("TOOLCHAIN_SIGNING_KEY_PEM")
         return finishTestProcess(builder.start(), timeoutMillis = 60_000)
+    }
+
+    /**
+     * Whether this host has a bash the release script can be driven from.
+     *
+     * The two tests that use [signer] are an interop check between the script and the reader in this
+     * app, and the script is a POSIX tool: it is given a path, it hands it to `openssl`, and every
+     * host spells an absolute path differently. Under Windows the JVM's `bash` is whichever one
+     * `PATH` finds first — MSYS, WSL, or the WindowsApps stub — and each answers "not a directory"
+     * for a path another accepts, so a failure there would be a statement about the host's shell and
+     * not about the script or the reader. CI runs them on Linux, which is where the release is cut.
+     */
+    private fun assumePosixShell() {
+        assumeFalse(
+            System.getProperty("os.name").startsWith("Windows", ignoreCase = true),
+            "the release script is a POSIX tool; this host's bash does not take its paths",
+        )
     }
 
     private fun spkiOf(publicKeyPem: File): ByteArray =
@@ -384,6 +408,7 @@ class ToolchainManifestSignatureTest {
      */
     @Test
     fun `a manifest and a signature made by the release script are read by the app`() {
+        assumePosixShell()
         val work = File(filesDir, "script-interop").apply { mkdirs() }
         val key = File(work, "key.pem")
         val pub = File(work, "pub.pem")
@@ -417,6 +442,7 @@ class ToolchainManifestSignatureTest {
      */
     @Test
     fun `the release the script names by default is the one the app computes for itself`() {
+        assumePosixShell()
         val zips = File(filesDir, "default-tag").apply { mkdirs() }
         File(zips, "toolchain_alpha.zip").writeBytes("alpha".toByteArray())
 

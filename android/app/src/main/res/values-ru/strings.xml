@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VSCodroid</string>
+    <!-- The floating terminal button. Its label is the panel's name and not a
+         sentence, and the description is what a screen reader says for a control
+         whose label is one word and whose effect is a toggle. -->
+    <string name="terminal_button">Терминал</string>
+    <string name="terminal_button_description">Показать или скрыть терминал</string>
+    <string name="open_button">Открыть</string>
+    <string name="open_button_description">Выбрать папку, которая откроется как рабочая область</string>
+    <string name="workspace_picker_title">Открыть папку</string>
+    <string name="workspace_picker_recent">Недавние: %1$s</string>
+    <string name="workspace_picker_device_label">%1$s (папка устройства)</string>
+    <string name="workspace_picker_browse">Просмотреть папки приложения…</string>
+    <string name="workspace_picker_device">Выбрать папку устройства…</string>
+    <string name="workspace_picker_path">Ввести путь…</string>
+    <string name="workspace_picker_external">Подключиться к редактору…</string>
+    <string name="workspace_picker_open_here">Открыть эту папку</string>
+    <string name="workspace_picker_parent">.. (родительская папка)</string>
+    <string name="workspace_picker_empty">Вложенных папок нет</string>
+    <string name="workspace_picker_unreadable">Не удаётся прочитать %1$s</string>
+    <string name="workspace_picker_not_dir">%1$s не является папкой</string>
+    <string name="workspace_picker_not_ready">Редактор ещё не готов</string>
+    <string name="workspace_picker_path_hint">Путь к папке</string>
+    <string name="external_editor_menu_title">Подключённый редактор</string>
+    <string name="external_editor_reload">Перезагрузить</string>
+    <string name="external_editor_change">Изменить адрес…</string>
+    <string name="external_editor_use_builtin">Использовать встроенный сервер</string>
+    <string name="external_editor_address_title">Адрес редактора</string>
+    <string name="external_editor_address_hint">http://127.0.0.1:8080</string>
+    <string name="external_editor_address_invalid">Приложение не может открыть этот адрес. Укажите http://узел:порт.</string>
+    <string name="external_editor_failed_title">Редактор не отвечает</string>
+    <string name="external_editor_failed_body">Запустите его там, где он работает (например, code-server в Termux), и повторите попытку.</string>
+    <string name="external_editor_retry">Повторить</string>
+    <string name="external_download_unsupported">Эту загрузку нельзя передать системе</string>
     <string name="notification_channel_name">Сервер VSCodroid</string>
     <string name="notification_channel_description">Поддерживает работу локального сервера разработки</string>
     <string name="notification_title">VSCodroid работает</string>

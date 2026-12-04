@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VSCodroid</string>
+    <!-- The floating terminal button. Its label is the panel's name and not a
+         sentence, and the description is what a screen reader says for a control
+         whose label is one word and whose effect is a toggle. -->
+    <string name="terminal_button">ターミナル</string>
+    <string name="terminal_button_description">ターミナルの表示/非表示</string>
+    <string name="open_button">開く</string>
+    <string name="open_button_description">ワークスペースとして開くフォルダーを選択</string>
+    <string name="workspace_picker_title">フォルダーを開く</string>
+    <string name="workspace_picker_recent">最近: %1$s</string>
+    <string name="workspace_picker_device_label">%1$s (デバイスのフォルダー)</string>
+    <string name="workspace_picker_browse">アプリのフォルダーを参照…</string>
+    <string name="workspace_picker_device">デバイスのフォルダーを選択…</string>
+    <string name="workspace_picker_path">パスを入力…</string>
+    <string name="workspace_picker_external">エディターに接続…</string>
+    <string name="workspace_picker_open_here">このフォルダーを開く</string>
+    <string name="workspace_picker_parent">.. (親フォルダー)</string>
+    <string name="workspace_picker_empty">サブフォルダーはありません</string>
+    <string name="workspace_picker_unreadable">%1$s を読み取れません</string>
+    <string name="workspace_picker_not_dir">%1$s はフォルダーではありません</string>
+    <string name="workspace_picker_not_ready">エディターの準備ができていません</string>
+    <string name="workspace_picker_path_hint">フォルダーのパス</string>
+    <string name="external_editor_menu_title">接続中のエディター</string>
+    <string name="external_editor_reload">再読み込み</string>
+    <string name="external_editor_change">アドレスを変更…</string>
+    <string name="external_editor_use_builtin">内蔵サーバーを使用</string>
+    <string name="external_editor_address_title">エディターのアドレス</string>
+    <string name="external_editor_address_hint">http://127.0.0.1:8080</string>
+    <string name="external_editor_address_invalid">このアプリでは開けないアドレスです。http://ホスト:ポート の形式で入力してください。</string>
+    <string name="external_editor_failed_title">エディターが応答しません</string>
+    <string name="external_editor_failed_body">実行している場所で起動してから (例: Termux の code-server)、再試行してください。</string>
+    <string name="external_editor_retry">再試行</string>
+    <string name="external_download_unsupported">このダウンロードはシステムに渡せません</string>
     <string name="notification_channel_name">VSCodroid サーバー</string>
     <string name="notification_channel_description">ローカル開発サーバーの実行を維持します</string>
     <string name="notification_title">VSCodroid を実行中</string>
