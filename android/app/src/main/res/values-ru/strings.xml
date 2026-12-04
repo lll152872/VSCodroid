@@ -19,7 +19,7 @@
     <string name="workspace_picker_parent">.. (родительская папка)</string>
     <string name="workspace_picker_empty">Вложенных папок нет</string>
     <string name="workspace_picker_unreadable">Не удаётся прочитать %1$s</string>
-    <string name="workspace_picker_not_dir">%1$s — это не папка</string>
+    <string name="workspace_picker_not_dir">%1$s не является папкой</string>
     <string name="workspace_picker_not_ready">Редактор ещё не готов</string>
     <string name="workspace_picker_path_hint">Путь к папке</string>
     <string name="external_editor_menu_title">Подключённый редактор</string>
