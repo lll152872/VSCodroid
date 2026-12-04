@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The terminal button's ground: the app's brand blue, which white text sits on
+     at 4.6:1 (the same pairing colorPrimaryText exists for, inverted). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="20dp" />
+    <solid android:color="@color/colorPrimary" />
+</shape>

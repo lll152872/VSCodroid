@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VSCodroid</string>
+    <!-- The floating terminal button. Its label is the panel's name and not a
+         sentence, and the description is what a screen reader says for a control
+         whose label is one word and whose effect is a toggle. -->
+    <string name="terminal_button">终端</string>
+    <string name="terminal_button_description">显示或隐藏终端</string>
     <string name="notification_channel_name">VSCodroid 服务器</string>
     <string name="notification_channel_description">保持本地开发服务器运行</string>
     <string name="notification_title">VSCodroid 正在运行</string>

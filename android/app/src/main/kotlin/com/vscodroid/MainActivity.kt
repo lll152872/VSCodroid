@@ -121,6 +121,20 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
 
     @JvmField internal var webView: WebView? = null
     @JvmField internal var extraKeyRow: ExtraKeyRow? = null
+
+    /**
+     * The floating terminal button, from [setupTerminalButton] on.
+     *
+     * A field rather than a local because the only place that learns the soft
+     * keyboard went up is the key row's inset listener, which
+     * [setupExtraKeyRow] installs before this view has been looked up. That
+     * listener calls back on the main thread for the lifetime of the Activity,
+     * so a missing button at the first dispatch and a present one at every
+     * later one is the order to expect, and both have to be no worse than
+     * nothing happening.
+     */
+    private var terminalButton: View? = null
+
     private val keyboardHandler = Handler(Looper.getMainLooper())
 
     /**
@@ -1109,6 +1123,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
 
         setupWebView()
         setupExtraKeyRow()
+        setupTerminalButton()
         setupBackNavigation()
         requestNotificationPermission()
         startAndBindService()
@@ -2192,6 +2207,12 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // The keyboard guard holds the keyboard down again once it has gone.
         extraKeyRow?.onImeVisibilityChanged = { visible ->
             webView?.evaluateJavascript("window.__vscodroidImeVisible = $visible;", null)
+            // The row and the button are the same affordance twice: with the
+            // keyboard up the row is on screen and carries `^``, and the button
+            // would sit over the page's bottom corner, which is where the chat
+            // toolbar lives. With the keyboard down the row is gone and the
+            // button is the only on-screen way into the panel.
+            terminalButton?.visibility = if (visible) View.GONE else View.VISIBLE
             if (visible) keyboardDismissal.shown()
             if (!visible) keyboardDismissal.hidden()
         }
@@ -2200,6 +2221,33 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         findViewById<BackObserverLayout>(R.id.webViewContainer).onBack = { eventTimeMs ->
             keyboardDismissal.backSeen(eventTimeMs)
             endTextEditorHold()
+        }
+    }
+
+    /**
+     * The floating button that opens the terminal.
+     *
+     * The workbench hides its title bar and its status bar on a phone, and
+     * Terminal > New Terminal lives in the first of them, so the panel used to
+     * have one route in: the `^`` key on the extra key row's shortcuts page,
+     * which is two gestures away and only exists while the keyboard is up.
+     *
+     * The press is the same one that key sends — Ctrl+` injected at the page's
+     * body, where the workbench's window listener resolves it in its root
+     * context and toggles the panel whatever holds the focus. Injected rather
+     * than run as a command because the page exposes no command channel at all,
+     * which is why every shortcut on the row takes this route too.
+     *
+     * Nothing happens when the injector is absent, i.e. before the page has
+     * loaded and after it has been replaced. That is the same silence the row's
+     * own keys fall back to, and it is not worth a notice: the editor is not
+     * there to open a terminal in either.
+     */
+    private fun setupTerminalButton() {
+        val button = findViewById<View>(R.id.terminalButton)
+        terminalButton = button
+        button.setOnClickListener {
+            extraKeyRow?.keyInjector?.injectKey("`", ctrlKey = true, toWorkbench = true)
         }
     }
 
