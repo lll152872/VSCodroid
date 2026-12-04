@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
+import android.app.DownloadManager
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
@@ -29,6 +30,7 @@ import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.EditText
 import android.widget.Toast
 import com.vscodroid.util.AppNotices
 import com.vscodroid.util.BlockingNoticeHost
@@ -79,6 +81,7 @@ import com.vscodroid.webview.DownloadCoordinator
 import com.vscodroid.webview.DownloadHost
 import com.vscodroid.webview.DownloadOutcome
 import com.vscodroid.webview.EditorWebView
+import com.vscodroid.webview.ExternalEditorWebViewClient
 import com.vscodroid.webview.OpenDocument
 import com.vscodroid.webview.pageCanReadDownload
 import com.vscodroid.webview.VSCodroidWebChromeClient
@@ -123,17 +126,17 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     @JvmField internal var extraKeyRow: ExtraKeyRow? = null
 
     /**
-     * The floating terminal button, from [setupTerminalButton] on.
+     * The two floating buttons, from [setupFloatingButtons] on.
      *
      * A field rather than a local because the only place that learns the soft
      * keyboard went up is the key row's inset listener, which
-     * [setupExtraKeyRow] installs before this view has been looked up. That
+     * [setupExtraKeyRow] installs after this view has been looked up. That
      * listener calls back on the main thread for the lifetime of the Activity,
-     * so a missing button at the first dispatch and a present one at every
+     * so a missing view at the first dispatch and a present one at every
      * later one is the order to expect, and both have to be no worse than
      * nothing happening.
      */
-    private var terminalButton: View? = null
+    private var floatingButtons: View? = null
 
     private val keyboardHandler = Handler(Looper.getMainLooper())
 
@@ -1122,11 +1125,21 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         }
 
         setupWebView()
+        // Before the key row, whose inset listener is the only thing that learns
+        // the keyboard went up and which would otherwise run its first dispatch
+        // against a field that is still null.
+        setupFloatingButtons()
         setupExtraKeyRow()
-        setupTerminalButton()
+        // The page is already loading by now; this only gives the key row a way
+        // to type into it. A bundled server gets the same from initBridge, which
+        // is reached from every load of its own.
+        if (externalEditorUrl() != null) initExternalEditorBridge()
         setupBackNavigation()
+        // Asked in both modes: a download handed to the platform posts its own
+        // notification, and a permission declined here hides that as well as the
+        // server's card.
         requestNotificationPermission()
-        startAndBindService()
+        if (externalEditorUrl() == null) startAndBindService()
         checkPreviousCrash()
         // From Android 12 the warning is too long for a toast and is a dialog, which this screen cannot
         // show before it has started: with its once key it is held, unspent, and shown at onStart.
@@ -1940,8 +1953,13 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             // download on the floor without a word, which is exactly the state
             // this fixes, and a replacement view created for a renderer crash
             // has to come back with one.
-            wv.setDownloadListener { url, _, contentDisposition, _, _ ->
-                downloads.onDownloadStart(url, contentDisposition)
+            wv.setDownloadListener { url, _, contentDisposition, mimeType, _ ->
+                // Two downloads with nothing in common. The bundled server's go
+                // through the coordinator, which knows its token and writes the
+                // bytes the page hands it. A foreign editor's are the platform's
+                // to fetch, and it is told to rather than dropped.
+                if (externalEditorUrl() != null) enqueueExternalDownload(url, contentDisposition, mimeType)
+                else downloads.onDownloadStart(url, contentDisposition)
             }
             // The refocus a turn makes (clearFocus, then requestFocus) anchors [KeyboardDismissal.AFTER_REFOCUS_MS] for later hide reports and extends
             // [TextEditorHold.refocused]. A WebView rebuilt for a renderer crash comes through here as well.
@@ -1951,20 +1969,76 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                     (wv as? EditorWebView)?.textEditorHold?.refocused()
                 }
             }
-            wv.webViewClient = bootstrapClient()
-            // Show a loading placeholder while Node.js starts
-            // viewport-fit=cover enables rendering into display cutout area
-            // Through dataUrlSafe, which is not cosmetic here: see its comment for
-            // what the unescaped page rendered as.
-            //
-            // The placeholder promises the editor once the server answers, so the
-            // readiness that follows has to be allowed to keep that promise. This
-            // runs for a WebView rebuilt over the crash page too, and when the
-            // server is still coming up at that moment nothing else clears the
-            // record: the user would sit on "Starting server..." with no control.
             rendererCrashLoopShown = false
             recoveryPageEpoch++
-            wv.loadData(dataUrlSafe(loadingPage()), "text/html", "utf-8")
+            val external = externalEditorUrl()
+            if (external != null) {
+                // No placeholder, because there is nothing to wait for: the
+                // editor is up already or it is not answering, and the failure
+                // page below says which.
+                wv.webViewClient = ExternalEditorWebViewClient(
+                    editorOrigin = { externalEditorOrigin() },
+                    onHandOff = { target -> openInBrowser(target.toString()) },
+                    onControl = { control ->
+                        when (control) {
+                            ExternalEditorWebViewClient.CONTROL_RETRY -> webView?.loadUrl(external)
+                            ExternalEditorWebViewClient.CONTROL_CHANGE -> showExternalEditorAddressDialog()
+                        }
+                    },
+                    onMainFrameError = { detail -> showExternalEditorFailure(external, detail) },
+                )
+                wv.loadUrl(external)
+            } else {
+                wv.webViewClient = bootstrapClient()
+                // Show a loading placeholder while Node.js starts
+                // viewport-fit=cover enables rendering into display cutout area
+                // Through dataUrlSafe, which is not cosmetic here: see its comment for
+                // what the unescaped page rendered as.
+                //
+                // The placeholder promises the editor once the server answers, so the
+                // readiness that follows has to be allowed to keep that promise. This
+                // runs for a WebView rebuilt over the crash page too, and when the
+                // server is still coming up at that moment nothing else clears the
+                // record: the user would sit on "Starting server..." with no control.
+                wv.loadData(dataUrlSafe(loadingPage()), "text/html", "utf-8")
+            }
+        }
+    }
+
+    /**
+     * Hands a download from a foreign editor to the platform.
+     *
+     * `blob:` and `data:` cannot be fetched by the download manager — the bytes
+     * only exist in the page — and code-server's own export buttons use blob
+     * URLs. Those are refused out loud rather than silently, because a tap that
+     * does nothing is the state this listener exists to avoid.
+     */
+    private fun enqueueExternalDownload(url: String, contentDisposition: String?, mimeType: String?) {
+        val target = runCatching { Uri.parse(url) }.getOrNull()
+        val scheme = target?.scheme?.lowercase()
+        if (target == null || (scheme != "http" && scheme != "https")) {
+            Toast.makeText(this, R.string.external_download_unsupported, Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            val manager = getSystemService(DownloadManager::class.java)
+            if (manager == null) {
+                Toast.makeText(this, R.string.external_download_unsupported, Toast.LENGTH_LONG).show()
+                return
+            }
+            val request = DownloadManager.Request(target).apply {
+                setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                if (!mimeType.isNullOrEmpty()) setMimeType(mimeType)
+                contentDisposition?.let { header ->
+                    DISPOSITION_NAME.find(header)?.groupValues?.getOrNull(1)?.let { name ->
+                        setTitle(Uri.decode(name).trim('"'))
+                    }
+                }
+            }
+            manager.enqueue(request)
+        } catch (e: Exception) {
+            Logger.e(tag, "Could not hand the download to the platform: ${e.javaClass.simpleName}")
+            Toast.makeText(this, R.string.external_download_unsupported, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -2207,12 +2281,12 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // The keyboard guard holds the keyboard down again once it has gone.
         extraKeyRow?.onImeVisibilityChanged = { visible ->
             webView?.evaluateJavascript("window.__vscodroidImeVisible = $visible;", null)
-            // The row and the button are the same affordance twice: with the
-            // keyboard up the row is on screen and carries `^``, and the button
+            // The row and the buttons are the same affordances twice: with the
+            // keyboard up the row is on screen and carries `^``, and the buttons
             // would sit over the page's bottom corner, which is where the chat
-            // toolbar lives. With the keyboard down the row is gone and the
-            // button is the only on-screen way into the panel.
-            terminalButton?.visibility = if (visible) View.GONE else View.VISIBLE
+            // toolbar lives. With the keyboard down the row is gone and they are
+            // the only on-screen way into the panel and into another folder.
+            floatingButtons?.visibility = if (visible) View.GONE else View.VISIBLE
             if (visible) keyboardDismissal.shown()
             if (!visible) keyboardDismissal.hidden()
         }
@@ -2225,15 +2299,17 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     }
 
     /**
-     * The floating button that opens the terminal.
+     * The two floating buttons: the terminal's toggle and the folder chooser.
      *
      * The workbench hides its title bar and its status bar on a phone, and
-     * Terminal > New Terminal lives in the first of them, so the panel used to
-     * have one route in: the `^`` key on the extra key row's shortcuts page,
-     * which is two gestures away and only exists while the keyboard is up.
+     * Terminal > New Terminal and File > Open Folder live in the first two
+     * menus, so the panel used to have one route in — the `^`` key on the extra
+     * key row's shortcuts page, two gestures away and only alive while the
+     * keyboard is up — and opening another folder had none outside the command
+     * palette, which needs the keyboard and a command name remembered.
      *
-     * The press is the same one that key sends — Ctrl+` injected at the page's
-     * body, where the workbench's window listener resolves it in its root
+     * The terminal press is the same one that key sends: Ctrl+` injected at the
+     * page's body, where the workbench's window listener resolves it in its root
      * context and toggles the panel whatever holds the focus. Injected rather
      * than run as a command because the page exposes no command channel at all,
      * which is why every shortcut on the row takes this route too.
@@ -2242,13 +2318,131 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
      * loaded and after it has been replaced. That is the same silence the row's
      * own keys fall back to, and it is not worth a notice: the editor is not
      * there to open a terminal in either.
+     *
+     * The folder chooser does not need the page: it is Kotlin on both sides,
+     * ending in the same `navigateToFolder` load as every other folder switch.
      */
-    private fun setupTerminalButton() {
-        val button = findViewById<View>(R.id.terminalButton)
-        terminalButton = button
-        button.setOnClickListener {
+    private fun setupFloatingButtons() {
+        val container = findViewById<View>(R.id.floatingButtons)
+        floatingButtons = container
+        val terminal = findViewById<View>(R.id.terminalButton)
+        terminal.setOnClickListener {
             extraKeyRow?.keyInjector?.injectKey("`", ctrlKey = true, toWorkbench = true)
         }
+        val open = findViewById<View>(R.id.openButton)
+        open.setOnClickListener {
+            // Two different questions on one button, because there is one thing
+            // it can mean: what the editor is showing. With a server of our own
+            // that is a folder; with somebody else's there are no folders to pick
+            // from here, only the address to reach it at.
+            if (externalEditorUrl() != null) showExternalEditorMenu() else showWorkspacePicker()
+        }
+    }
+
+    /**
+     * The address of an editor this app does not run, or null when it runs its own.
+     *
+     * The default is the code-server a Termux install serves on the device's own
+     * loopback: one backend, the one the person already keeps there, instead of a
+     * second copy unpacked into this app. An empty value is the choice to go back
+     * to the bundled server, which is why "unset" cannot mean the default.
+     *
+     * Loopback is a secure origin, so the page the workbench needs (clipboard,
+     * service workers, WebCrypto) is available over plain http and no certificate
+     * has to be trusted. A non-loopback address works too, with the same rules a
+     * browser applies to it.
+     */
+    private fun externalEditorUrl(): String? =
+        workspacePrefs.getString(KEY_EXTERNAL_EDITOR_URL, DEFAULT_EXTERNAL_EDITOR_URL)
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+
+    private fun externalEditorOrigin(): Uri? =
+        externalEditorUrl()?.let { address -> runCatching { Uri.parse(address) }.getOrNull() }
+
+    /**
+     * The key row's injector for an editor with no bridge behind it.
+     *
+     * The row types through [KeyInjector] alone, which is why it still works
+     * here: every other VSCodroid command the bridge offers reads or writes this
+     * app's own state and has nothing to say to somebody else's server.
+     */
+    private fun initExternalEditorBridge() {
+        val wv = webView ?: return
+        extraKeyRow?.keyInjector = KeyInjector(wv)
+        bridgeInitialized = true
+    }
+
+    /** The Open button's list when the editor is not this app's. */
+    private fun showExternalEditorMenu() {
+        val address = externalEditorUrl() ?: return
+        if (isFinishing || isDestroyed) return
+        val actions = listOf<Pair<String, () -> Unit>>(
+            getString(R.string.external_editor_reload) to { webView?.loadUrl(address) },
+            getString(R.string.external_editor_change) to { showExternalEditorAddressDialog() },
+            getString(R.string.external_editor_use_builtin) to {
+                workspacePrefs.edit { putString(KEY_EXTERNAL_EDITOR_URL, "") }
+                recreate()
+            },
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.external_editor_menu_title)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showExternalEditorAddressDialog() {
+        if (isFinishing || isDestroyed) return
+        val field = EditText(this).apply {
+            setText(externalEditorUrl().orEmpty())
+            setSelection(text.length)
+            setSingleLine()
+            hint = getString(R.string.external_editor_address_hint)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.external_editor_address_title)
+            .setView(field)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val typed = field.text.toString().trim()
+                if (typed.isEmpty()) return@setPositiveButton
+                workspacePrefs.edit { putString(KEY_EXTERNAL_EDITOR_URL, typed) }
+                webView?.loadUrl(typed)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * What the window shows when the editor did not answer.
+     *
+     * A page rather than a dialog: the address is what the person has to check,
+     * and a dialog is dismissed by the next tap on the editor that then shows a
+     * blank window again. The links are navigations because this page has no
+     * bridge — the same reason the bundled error pages use links.
+     */
+    private fun showExternalEditorFailure(address: String, detail: String) {
+        if (isFinishing || isDestroyed) return
+        Logger.w(tag, "The external editor at ${urlLogLabel(address)} did not load: $detail")
+        val html = """
+            <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+            <style>
+            body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#1e1e1e;color:#ddd;font:15px/1.6 sans-serif}
+            main{max-width:32em;padding:24px}
+            h1{font-size:17px;font-weight:600;margin:0 0 12px}
+            code{background:#2d2d2d;padding:3px 6px;border-radius:4px;word-break:break-all}
+            p{margin:0 0 10px;color:#aaa}
+            a{display:inline-block;margin:12px 12px 0 0;padding:10px 18px;border-radius:6px;background:#0e639c;color:#fff;text-decoration:none}
+            a.secondary{background:#3a3d41}
+            </style></head><body><main>
+            <h1>${getString(R.string.external_editor_failed_title)}</h1>
+            <p><code>${address.replace("<", "&lt;")}</code></p>
+            <p>${getString(R.string.external_editor_failed_body).replace("<", "&lt;")}</p>
+            <a href="vscodroid://${ExternalEditorWebViewClient.CONTROL_RETRY}">${getString(R.string.external_editor_retry)}</a>
+            <a class="secondary" href="vscodroid://${ExternalEditorWebViewClient.CONTROL_CHANGE}">${getString(R.string.external_editor_change)}</a>
+            </main></body></html>
+        """.trimIndent()
+        webView?.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
     }
 
     /**
@@ -3984,6 +4178,13 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             showRendererCrashLoop()
             return
         }
+        if (externalEditorUrl() != null) {
+            // setupWebView has already loaded the address, and both branches below
+            // are questions about a server this app runs: a port and a readiness
+            // that a foreign editor never reports.
+            initExternalEditorBridge()
+            return
+        }
         // Readiness, not the port, and the two differ for the whole of a restart
         // and for ever after a server that gave up. `serverPort` is written in
         // onServerReady and in BindDecision.Load and is never cleared, so it
@@ -4128,6 +4329,21 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
 
         /** Whether the user has hidden the Extra Key Row. Absent means shown. */
         private const val KEY_EXTRA_KEY_ROW_HIDDEN = "extra_key_row_hidden"
+
+        /**
+         * The editor this app connects to, or an empty string for the bundled server.
+         *
+         * The default is the code-server a Termux install serves on loopback: the
+         * person's own backend, in place of a second copy unpacked into this app.
+         * Absent reads as that default, so only an explicit empty value chooses the
+         * bundled server — an uninstall-cleared preference must not silently put a
+         * second server back on the device.
+         */
+        internal const val KEY_EXTERNAL_EDITOR_URL = "external_editor_url"
+        internal const val DEFAULT_EXTERNAL_EDITOR_URL = "http://127.0.0.1:8080"
+
+        /** The file name a `Content-Disposition` header carries, quoted or not. */
+        private val DISPOSITION_NAME = Regex("filename=\"?([^\";]+)\"?", RegexOption.IGNORE_CASE)
 
         /** Whether the user has hidden the status and navigation bars. Absent means shown. */
         internal const val KEY_FULL_SCREEN = "full_screen"

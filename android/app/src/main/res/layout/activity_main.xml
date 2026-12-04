@@ -30,28 +30,60 @@
             android:layout_height="match_parent" />
 
         <!--
-            The terminal's only on-screen entry. On a phone the workbench hides
-            its title bar and its status bar, and both are where a desktop build
-            keeps Terminal > New Terminal, so without this the panel is reachable
-            from the extra key row's shortcuts page and from nothing else.
+            The two things the workbench keeps in chrome a phone does not draw.
+
+            Its title bar and menu bar are hidden on a phone, and its status bar
+            with them: Terminal > New Terminal lives in the first, and File > Open
+            Folder in the second, so the terminal had one route in (the extra key
+            row's `^`` key) and opening a folder had none at all outside the
+            command palette.
+
+            Both are stacked here rather than side by side because the page's
+            bottom corner is narrow on a phone in portrait, and the row would
+            then reach across the line being typed.
         -->
-        <TextView
-            android:id="@+id/terminalButton"
+        <LinearLayout
+            android:id="@+id/floatingButtons"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
+            android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_marginEnd="12dp"
             android:layout_marginBottom="12dp"
-            android:background="@drawable/bg_terminal_button"
-            android:contentDescription="@string/terminal_button_description"
-            android:elevation="6dp"
-            android:gravity="center"
-            android:minWidth="72dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="@string/terminal_button"
-            android:textColor="@color/colorOnPrimary"
-            android:textSize="14sp" />
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/openButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_terminal_button"
+                android:contentDescription="@string/open_button_description"
+                android:elevation="6dp"
+                android:gravity="center"
+                android:minWidth="72dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/open_button"
+                android:textColor="@color/colorOnPrimary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/terminalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_terminal_button"
+                android:contentDescription="@string/terminal_button_description"
+                android:elevation="6dp"
+                android:gravity="center"
+                android:minWidth="72dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/terminal_button"
+                android:textColor="@color/colorOnPrimary"
+                android:textSize="14sp" />
+
+        </LinearLayout>
 
     </FrameLayout>
 
