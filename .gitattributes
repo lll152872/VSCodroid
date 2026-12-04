@@ -1,0 +1,3 @@
+# Keep the tree at LF. build.yml was once committed with CRLF, so every later
+# one-line edit showed up as a 600-line diff. This pins the normalisation.
+* text=auto eol=lf
