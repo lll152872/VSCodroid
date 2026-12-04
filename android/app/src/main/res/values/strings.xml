@@ -14,6 +14,7 @@
     <string name="workspace_picker_browse">Browse app folders…</string>
     <string name="workspace_picker_device">Pick a device folder…</string>
     <string name="workspace_picker_path">Enter a path…</string>
+    <string name="workspace_picker_external">Connect to an editor…</string>
     <string name="workspace_picker_open_here">Open this folder</string>
     <string name="workspace_picker_parent">.. (parent folder)</string>
     <string name="workspace_picker_empty">No subfolders here</string>
@@ -27,6 +28,7 @@
     <string name="external_editor_use_builtin">Use the built-in server</string>
     <string name="external_editor_address_title">Editor address</string>
     <string name="external_editor_address_hint">http://127.0.0.1:8080</string>
+    <string name="external_editor_address_invalid">That is not an address this app can open. Use http://host:port.</string>
     <string name="external_editor_failed_title">The editor is not answering</string>
     <string name="external_editor_failed_body">Start it where it runs (for example code-server in Termux), then retry.</string>
     <string name="external_editor_retry">Retry</string>

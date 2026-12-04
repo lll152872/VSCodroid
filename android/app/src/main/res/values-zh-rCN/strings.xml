@@ -14,6 +14,7 @@
     <string name="workspace_picker_browse">浏览 App 目录…</string>
     <string name="workspace_picker_device">选择设备文件夹…</string>
     <string name="workspace_picker_path">输入路径…</string>
+    <string name="workspace_picker_external">连接外部编辑器…</string>
     <string name="workspace_picker_open_here">打开此文件夹</string>
     <string name="workspace_picker_parent">.. 上级目录</string>
     <string name="workspace_picker_empty">这里没有子文件夹</string>
@@ -27,6 +28,7 @@
     <string name="external_editor_use_builtin">改用内置服务</string>
     <string name="external_editor_address_title">编辑器地址</string>
     <string name="external_editor_address_hint">http://127.0.0.1:8080</string>
+    <string name="external_editor_address_invalid">这个地址打不开。请填 http://主机:端口 的形式。</string>
     <string name="external_editor_failed_title">编辑器没有响应</string>
     <string name="external_editor_failed_body">先在你运行它的地方启动它（例如 Termux 里的 code-server），再点重试。</string>
     <string name="external_editor_retry">重试</string>

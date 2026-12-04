@@ -41,9 +41,18 @@ internal fun MainActivity.showWorkspacePicker() {
     if (isFinishing || isDestroyed) return
     // A folder switch is a navigation, and a navigation needs a server to answer
     // it. Offering the list before that only produces a load that is refused.
+    // The way back to an editor somebody else runs is still offered: "Use the
+    // built-in server" is one tap away in the other mode's menu, and without
+    // this line going back the other way had no route at all — the address box
+    // it needs is only reachable from the menu that mode draws.
     val port = serverPort
     if (port == 0) {
-        AppNotices.showNotice(this, getString(R.string.workspace_picker_not_ready), Toast.LENGTH_SHORT)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.workspace_picker_title)
+            .setMessage(R.string.workspace_picker_not_ready)
+            .setPositiveButton(R.string.workspace_picker_external) { _, _ -> connectToExternalEditor() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
         return
     }
     lifecycleScope.launch {
@@ -63,6 +72,7 @@ internal fun MainActivity.showWorkspacePicker() {
         actions += getString(R.string.workspace_picker_browse) to { showFolderBrowser(File(home), port) }
         actions += getString(R.string.workspace_picker_device) to { openFolderPicker() }
         actions += getString(R.string.workspace_picker_path) to { askForFolderPath(port) }
+        actions += getString(R.string.workspace_picker_external) to { connectToExternalEditor() }
 
         AlertDialog.Builder(this@showWorkspacePicker)
             .setTitle(R.string.workspace_picker_title)

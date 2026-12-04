@@ -1981,14 +1981,20 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                     onHandOff = { target -> openInBrowser(target.toString()) },
                     onControl = { control ->
                         when (control) {
-                            ExternalEditorWebViewClient.CONTROL_RETRY -> webView?.loadUrl(external)
+                            ExternalEditorWebViewClient.CONTROL_RETRY -> webView?.let { loadExternalEditor(it) }
                             ExternalEditorWebViewClient.CONTROL_CHANGE -> showExternalEditorAddressDialog()
                         }
                     },
-                    onMainFrameError = { detail -> showExternalEditorFailure(external, detail) },
+                    // Read at the moment of failure, not captured above: the
+                    // address can have been changed from the dialog since this
+                    // client was built, and the page has to name the address
+                    // that failed rather than the one before it.
+                    onMainFrameError = { detail ->
+                        showExternalEditorFailure(externalEditorUrl().orEmpty(), detail)
+                    },
                     onRenderProcessGone = { recreateWebView() },
                 )
-                wv.loadUrl(external)
+                loadExternalEditor(wv)
             } else {
                 wv.webViewClient = bootstrapClient()
                 // Show a loading placeholder while Node.js starts
@@ -2387,10 +2393,9 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
 
     /** The Open button's list when the editor is not this app's. */
     private fun showExternalEditorMenu() {
-        val address = externalEditorUrl() ?: return
+        if (externalEditorUrl() == null) return
         if (isFinishing || isDestroyed) return
-        val actions = listOf<Pair<String, () -> Unit>>(
-            getString(R.string.external_editor_reload) to { webView?.loadUrl(address) },
+        val actions = listOf<Pair<String, () -> Unit>>(            getString(R.string.external_editor_reload) to { webView?.let { loadExternalEditor(it) } },
             getString(R.string.external_editor_change) to { showExternalEditorAddressDialog() },
             getString(R.string.external_editor_use_builtin) to {
                 workspacePrefs.edit { putString(KEY_EXTERNAL_EDITOR_URL, "") }
@@ -2418,11 +2423,99 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val typed = field.text.toString().trim()
                 if (typed.isEmpty()) return@setPositiveButton
-                workspacePrefs.edit { putString(KEY_EXTERNAL_EDITOR_URL, typed) }
-                webView?.loadUrl(typed)
+                val address = normalizeEditorAddress(typed)
+                if (address == null) {
+                    Toast.makeText(this, R.string.external_editor_address_invalid, Toast.LENGTH_LONG)
+                        .show()
+                    // Asked again rather than closed: an address this app cannot
+                    // open used to be stored and handed to loadUrl, which does
+                    // nothing with a string that is not a URL — the window went
+                    // blank and stayed blank, with no error to react to and no
+                    // dialog to correct it in.
+                    showExternalEditorAddressDialog()
+                    return@setPositiveButton
+                }
+                val wasExternal = externalEditorUrl() != null
+                workspacePrefs.edit { putString(KEY_EXTERNAL_EDITOR_URL, address) }
+                // In the other mode the page in this WebView is the bundled
+                // server's, under a client that refuses anything but its own
+                // workbench paths, so a load here would be refused. Rebuilding
+                // picks the client the address belongs to.
+                if (wasExternal) webView?.loadUrl(address) else recreate()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    /**
+     * The address box, reached from the built-in mode's folder picker.
+     *
+     * "Use the built-in server" is in external mode's menu, and this is its
+     * other half: without it the switch was one way, and the only way back was
+     * clearing the app's data. The box reads the address from the prefs, so in
+     * this mode it opens empty, and typing one is what makes this mode external.
+     */
+    internal fun connectToExternalEditor() {
+        if (isFinishing || isDestroyed) return
+        showExternalEditorAddressDialog()
+    }
+
+    /**
+     * The address a person meant, or null when what they typed is not one.
+     *
+     * The field is a text box under whatever IME the device is set to, and a
+     * Chinese one types a full-width `：` for a colon and `／` for a slash
+     * without being asked. Those widths are folded here rather than refused,
+     * because the address is the same address. What is refused is anything that
+     * still is not http(s) with a host: an editor address is a page this app
+     * loads, and no other scheme reaches one.
+     *
+     * A missing scheme is read as http. Loopback and code-server both serve it
+     * there, so it is the answer that makes `127.0.0.1:8080` work as typed,
+     * which is what a person copying a port out of Termux writes.
+     */
+    private fun normalizeEditorAddress(typed: String): String? {
+        val folded = buildString(typed.length) {
+            for (ch in typed) {
+                append(
+                    when (ch) {
+                        '\uFF1A' -> ':' // ：
+                        '\uFF0F', '\u3001' -> '/' // ／ 、
+                        '\uFF0E', '\u3002' -> '.' // ． 。
+                        '\uFF0D' -> '-' // －
+                        '\uFF20' -> '@' // ＠
+                        '\u3000' -> ' ' // 全角空格
+                        else -> ch
+                    }
+                )
+            }
+        }.trim()
+        val withScheme = if (folded.contains("://")) folded else "http://$folded"
+        val uri = runCatching { Uri.parse(withScheme) }.getOrNull() ?: return null
+        val scheme = uri.scheme?.lowercase() ?: return null
+        if (scheme != "http" && scheme != "https") return null
+        val host = uri.host.orEmpty()
+        if (host.isEmpty()) return null
+        // Anything beyond ASCII in the host is a word the IME produced, not a
+        // name that resolves: refusing it here says so where it was typed.
+        if (host.any { it.code > 0x7F }) return null
+        if (uri.port > 65535) return null
+        return uri.toString()
+    }
+
+    /**
+     * Loads the configured address, or says why it cannot be loaded.
+     *
+     * Every route into a foreign editor goes through here — the first load, the
+     * menu's Reload and the failure page's Retry — because they all end in the
+     * same `loadUrl`, and a string that is not a URL makes that call do nothing
+     * at all: no request, no error, a blank window. The failure page is what the
+     * person can act on, and it offers the address box the bad value came from.
+     */
+    private fun loadExternalEditor(view: WebView) {
+        val address = externalEditorUrl() ?: return
+        val target = normalizeEditorAddress(address)
+        if (target == null) showExternalEditorFailure(address, "") else view.loadUrl(target)
     }
 
     /**
