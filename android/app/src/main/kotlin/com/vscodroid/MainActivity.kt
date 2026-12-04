@@ -24,6 +24,7 @@ import android.system.Os
 import android.system.OsConstants
 import android.hardware.input.InputManager
 import android.view.InputDevice
+import android.view.inputmethod.InputMethodManager
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -1722,7 +1723,20 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     }
 
     private fun answerHardwareKeyboard() {
-        extraKeyRow?.hiddenForHardwareKeyboard = hardwareKeyboardAttached()
+        val attached = hardwareKeyboardAttached()
+        extraKeyRow?.hiddenForHardwareKeyboard = attached
+        // The soft keyboard is the other half of the same answer. `show_ime_with_hard_keyboard`
+        // is the platform's own control and it does nothing here, because the configuration does
+        // not report this keyboard at all, so the keyboard kept coming up over the one in front
+        // of the person. A view that is told not to show it on focus keeps it down, and the
+        // keyboard already up is taken down, because nothing else will.
+        val view = webView
+        if (view == null) return
+        (view as? EditorWebView)?.suppressSoftInput = attached
+        if (attached) {
+            getSystemService(InputMethodManager::class.java)
+                ?.hideSoftInputFromWindow(view.windowToken, 0)
+        }
     }
 
     private var keyboardCompositionTurn = 0
@@ -2351,6 +2365,17 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             floatingButtons?.visibility = if (visible) View.GONE else View.VISIBLE
             if (visible) keyboardDismissal.shown()
             if (!visible) keyboardDismissal.hidden()
+            // The page asks for the input method by name, and a view with no input
+            // connection and no text-editor answer is not enough to stop it, so with a
+            // hardware keyboard attached the keyboard that comes up is put straight back
+            // down. `show_ime_with_hard_keyboard` would have done this if the
+            // configuration reported that keyboard.
+            if (visible && hardwareKeyboardAttached()) {
+                webView?.let { view ->
+                    getSystemService(InputMethodManager::class.java)
+                        ?.hideSoftInputFromWindow(view.windowToken, 0)
+                }
+            }
         }
         // Where the platform hands the activity a Back ahead of the soft keyboard, the keyboard a person closes with it is told apart from one the
         // system took away: see [KeyboardDismissal.backSeen].
