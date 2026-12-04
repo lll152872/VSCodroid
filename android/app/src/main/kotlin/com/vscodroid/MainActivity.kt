@@ -2024,13 +2024,13 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         val target = runCatching { Uri.parse(url) }.getOrNull()
         val scheme = target?.scheme?.lowercase()
         if (target == null || (scheme != "http" && scheme != "https")) {
-            Toast.makeText(this, R.string.external_download_unsupported, Toast.LENGTH_LONG).show()
+            AppNotices.showNotice(this, getString(R.string.external_download_unsupported), Toast.LENGTH_LONG)
             return
         }
         try {
             val manager = getSystemService(DownloadManager::class.java)
             if (manager == null) {
-                Toast.makeText(this, R.string.external_download_unsupported, Toast.LENGTH_LONG).show()
+                AppNotices.showNotice(this, getString(R.string.external_download_unsupported), Toast.LENGTH_LONG)
                 return
             }
             val request = DownloadManager.Request(target).apply {
@@ -2045,7 +2045,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             manager.enqueue(request)
         } catch (e: Exception) {
             Logger.e(tag, "Could not hand the download to the platform: ${e.javaClass.simpleName}")
-            Toast.makeText(this, R.string.external_download_unsupported, Toast.LENGTH_LONG).show()
+            AppNotices.showNotice(this, getString(R.string.external_download_unsupported), Toast.LENGTH_LONG)
         }
     }
 
@@ -2425,8 +2425,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                 if (typed.isEmpty()) return@setPositiveButton
                 val address = normalizeEditorAddress(typed)
                 if (address == null) {
-                    Toast.makeText(this, R.string.external_editor_address_invalid, Toast.LENGTH_LONG)
-                        .show()
+                    AppNotices.showNotice(this, getString(R.string.external_editor_address_invalid), Toast.LENGTH_LONG)
                     // Asked again rather than closed: an address this app cannot
                     // open used to be stored and handed to loadUrl, which does
                     // nothing with a string that is not a URL — the window went
@@ -2437,6 +2436,9 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                 }
                 val wasExternal = externalEditorUrl() != null
                 workspacePrefs.edit { putString(KEY_EXTERNAL_EDITOR_URL, address) }
+                // A navigation this app decided on, not one the page started:
+                // without the mark the leave-page veto reads it as the page's.
+                markAppNavigation()
                 // In the other mode the page in this WebView is the bundled
                 // server's, under a client that refuses anything but its own
                 // workbench paths, so a load here would be refused. Rebuilding
@@ -2515,7 +2517,12 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     private fun loadExternalEditor(view: WebView) {
         val address = externalEditorUrl() ?: return
         val target = normalizeEditorAddress(address)
-        if (target == null) showExternalEditorFailure(address, "") else view.loadUrl(target)
+        if (target == null) {
+            showExternalEditorFailure(address, "")
+            return
+        }
+        markAppNavigation()
+        view.loadUrl(target)
     }
 
     /**
@@ -2547,6 +2554,12 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             <a class="secondary" href="vscodroid://${ExternalEditorWebViewClient.CONTROL_CHANGE}">${getString(R.string.external_editor_change)}</a>
             </main></body></html>
         """.trimIndent()
+        // This app's own page, not the workbench: an auth callback arriving while
+        // it is up has no document to be relayed into, and this flag is what says
+        // so. Cleared before the load, because the callback can come between this
+        // call and the first byte.
+        workbenchLoaded = false
+        markAppNavigation()
         webView?.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
     }
 

@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VSCodroid</string>
+    <!-- The floating terminal button. Its label is the panel's name and not a
+         sentence, and the description is what a screen reader says for a control
+         whose label is one word and whose effect is a toggle. -->
+    <string name="terminal_button">Terminal</string>
+    <string name="terminal_button_description">Terminali göster veya gizle</string>
+    <string name="open_button">Aç</string>
+    <string name="open_button_description">Çalışma alanı olarak açılacak klasörü seçin</string>
+    <string name="workspace_picker_title">Klasör aç</string>
+    <string name="workspace_picker_recent">Son kullanılan: %1$s</string>
+    <string name="workspace_picker_device_label">%1$s (cihaz klasörü)</string>
+    <string name="workspace_picker_browse">Uygulama klasörlerine göz at…</string>
+    <string name="workspace_picker_device">Cihaz klasörü seç…</string>
+    <string name="workspace_picker_path">Bir yol girin…</string>
+    <string name="workspace_picker_external">Bir düzenleyiciye bağlan…</string>
+    <string name="workspace_picker_open_here">Bu klasörü aç</string>
+    <string name="workspace_picker_parent">.. (üst klasör)</string>
+    <string name="workspace_picker_empty">Alt klasör yok</string>
+    <string name="workspace_picker_unreadable">%1$s okunamıyor</string>
+    <string name="workspace_picker_not_dir">%1$s bir klasör değil</string>
+    <string name="workspace_picker_not_ready">Düzenleyici henüz hazır değil</string>
+    <string name="workspace_picker_path_hint">Klasör yolu</string>
+    <string name="external_editor_menu_title">Bağlı düzenleyici</string>
+    <string name="external_editor_reload">Yeniden yükle</string>
+    <string name="external_editor_change">Adresi değiştir…</string>
+    <string name="external_editor_use_builtin">Yerleşik sunucuyu kullan</string>
+    <string name="external_editor_address_title">Düzenleyici adresi</string>
+    <string name="external_editor_address_hint">http://127.0.0.1:8080</string>
+    <string name="external_editor_address_invalid">Bu uygulama bu adresi açamıyor. http://sunucu:port biçiminde girin.</string>
+    <string name="external_editor_failed_title">Düzenleyici yanıt vermiyor</string>
+    <string name="external_editor_failed_body">Çalıştığı yerde başlatın (örneğin Termux\'ta code-server) ve yeniden deneyin.</string>
+    <string name="external_editor_retry">Yeniden dene</string>
+    <string name="external_download_unsupported">Bu indirme sisteme devredilemez</string>
     <string name="notification_channel_name">VSCodroid Sunucusu</string>
     <string name="notification_channel_description">Yerel geliştirme sunucusunu çalışır durumda tutar</string>
     <string name="notification_title">VSCodroid çalışıyor</string>

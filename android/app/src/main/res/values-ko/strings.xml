@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VSCodroid</string>
+    <!-- The floating terminal button. Its label is the panel's name and not a
+         sentence, and the description is what a screen reader says for a control
+         whose label is one word and whose effect is a toggle. -->
+    <string name="terminal_button">터미널</string>
+    <string name="terminal_button_description">터미널 표시/숨기기</string>
+    <string name="open_button">열기</string>
+    <string name="open_button_description">작업 공간으로 열 폴더 선택</string>
+    <string name="workspace_picker_title">폴더 열기</string>
+    <string name="workspace_picker_recent">최근: %1$s</string>
+    <string name="workspace_picker_device_label">%1$s (기기 폴더)</string>
+    <string name="workspace_picker_browse">앱 폴더 찾아보기…</string>
+    <string name="workspace_picker_device">기기 폴더 선택…</string>
+    <string name="workspace_picker_path">경로 입력…</string>
+    <string name="workspace_picker_external">편집기에 연결…</string>
+    <string name="workspace_picker_open_here">이 폴더 열기</string>
+    <string name="workspace_picker_parent">.. (상위 폴더)</string>
+    <string name="workspace_picker_empty">하위 폴더 없음</string>
+    <string name="workspace_picker_unreadable">%1$s을(를) 읽을 수 없음</string>
+    <string name="workspace_picker_not_dir">%1$s은(는) 폴더가 아닙니다</string>
+    <string name="workspace_picker_not_ready">편집기가 아직 준비되지 않았습니다</string>
+    <string name="workspace_picker_path_hint">폴더 경로</string>
+    <string name="external_editor_menu_title">연결된 편집기</string>
+    <string name="external_editor_reload">새로 고침</string>
+    <string name="external_editor_change">주소 변경…</string>
+    <string name="external_editor_use_builtin">내장 서버 사용</string>
+    <string name="external_editor_address_title">편집기 주소</string>
+    <string name="external_editor_address_hint">http://127.0.0.1:8080</string>
+    <string name="external_editor_address_invalid">이 앱에서 열 수 없는 주소입니다. http://호스트:포트 형식으로 입력하세요.</string>
+    <string name="external_editor_failed_title">편집기가 응답하지 않습니다</string>
+    <string name="external_editor_failed_body">실행 중인 위치에서 시작한 뒤(예: Termux의 code-server) 다시 시도하세요.</string>
+    <string name="external_editor_retry">다시 시도</string>
+    <string name="external_download_unsupported">이 다운로드는 시스템에 넘길 수 없습니다</string>
     <string name="notification_channel_name">VSCodroid 서버</string>
     <string name="notification_channel_description">로컬 개발 서버를 계속 실행합니다</string>
     <string name="notification_title">VSCodroid 실행 중</string>

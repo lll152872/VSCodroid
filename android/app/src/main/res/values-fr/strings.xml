@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VSCodroid</string>
+    <!-- The floating terminal button. Its label is the panel's name and not a
+         sentence, and the description is what a screen reader says for a control
+         whose label is one word and whose effect is a toggle. -->
+    <string name="terminal_button">Terminal</string>
+    <string name="terminal_button_description">Afficher ou masquer le terminal</string>
+    <string name="open_button">Ouvrir</string>
+    <string name="open_button_description">Choisir un dossier à ouvrir comme espace de travail</string>
+    <string name="workspace_picker_title">Ouvrir un dossier</string>
+    <string name="workspace_picker_recent">Récent : %1$s</string>
+    <string name="workspace_picker_device_label">%1$s (dossier de l\'appareil)</string>
+    <string name="workspace_picker_browse">Parcourir les dossiers de l\'application…</string>
+    <string name="workspace_picker_device">Choisir un dossier de l\'appareil…</string>
+    <string name="workspace_picker_path">Saisir un chemin…</string>
+    <string name="workspace_picker_external">Se connecter à un éditeur…</string>
+    <string name="workspace_picker_open_here">Ouvrir ce dossier</string>
+    <string name="workspace_picker_parent">.. (dossier parent)</string>
+    <string name="workspace_picker_empty">Aucun sous-dossier</string>
+    <string name="workspace_picker_unreadable">Impossible de lire %1$s</string>
+    <string name="workspace_picker_not_dir">%1$s n\'est pas un dossier</string>
+    <string name="workspace_picker_not_ready">L\'éditeur n\'est pas encore prêt</string>
+    <string name="workspace_picker_path_hint">Chemin du dossier</string>
+    <string name="external_editor_menu_title">Éditeur connecté</string>
+    <string name="external_editor_reload">Recharger</string>
+    <string name="external_editor_change">Changer d\'adresse…</string>
+    <string name="external_editor_use_builtin">Utiliser le serveur intégré</string>
+    <string name="external_editor_address_title">Adresse de l\'éditeur</string>
+    <string name="external_editor_address_hint">http://127.0.0.1:8080</string>
+    <string name="external_editor_address_invalid">Cette application ne peut pas ouvrir cette adresse. Utilisez http://host:port.</string>
+    <string name="external_editor_failed_title">L\'éditeur ne répond pas</string>
+    <string name="external_editor_failed_body">Lancez-le là où il s\'exécute (par exemple code-server dans Termux), puis réessayez.</string>
+    <string name="external_editor_retry">Réessayer</string>
+    <string name="external_download_unsupported">Ce téléchargement ne peut pas être confié au système</string>
     <string name="notification_channel_name">Serveur VSCodroid</string>
     <string name="notification_channel_description">Maintient le serveur de développement local actif</string>
     <string name="notification_title">VSCodroid est en cours d\'exécution</string>

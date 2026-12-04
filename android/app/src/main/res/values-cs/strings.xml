@@ -1,6 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">VSCodroid</string>
+    <!-- The floating terminal button. Its label is the panel's name and not a
+         sentence, and the description is what a screen reader says for a control
+         whose label is one word and whose effect is a toggle. -->
+    <string name="terminal_button">Terminál</string>
+    <string name="terminal_button_description">Zobrazit nebo skrýt terminál</string>
+    <string name="open_button">Otevřít</string>
+    <string name="open_button_description">Vybrat složku, která se otevře jako pracovní prostor</string>
+    <string name="workspace_picker_title">Otevřít složku</string>
+    <string name="workspace_picker_recent">Nedávné: %1$s</string>
+    <string name="workspace_picker_device_label">%1$s (složka zařízení)</string>
+    <string name="workspace_picker_browse">Procházet složky aplikace…</string>
+    <string name="workspace_picker_device">Vybrat složku zařízení…</string>
+    <string name="workspace_picker_path">Zadat cestu…</string>
+    <string name="workspace_picker_external">Připojit se k editoru…</string>
+    <string name="workspace_picker_open_here">Otevřít tuto složku</string>
+    <string name="workspace_picker_parent">.. (nadřazená složka)</string>
+    <string name="workspace_picker_empty">Žádné podsložky</string>
+    <string name="workspace_picker_unreadable">Nelze přečíst %1$s</string>
+    <string name="workspace_picker_not_dir">%1$s není složka</string>
+    <string name="workspace_picker_not_ready">Editor ještě není připraven</string>
+    <string name="workspace_picker_path_hint">Cesta ke složce</string>
+    <string name="external_editor_menu_title">Připojený editor</string>
+    <string name="external_editor_reload">Znovu načíst</string>
+    <string name="external_editor_change">Změnit adresu…</string>
+    <string name="external_editor_use_builtin">Použít vestavěný server</string>
+    <string name="external_editor_address_title">Adresa editoru</string>
+    <string name="external_editor_address_hint">http://127.0.0.1:8080</string>
+    <string name="external_editor_address_invalid">Tuto adresu aplikace nedokáže otevřít. Použijte http://host:port.</string>
+    <string name="external_editor_failed_title">Editor neodpovídá</string>
+    <string name="external_editor_failed_body">Spusťte jej tam, kde běží (například code-server v Termuxu), a zkuste to znovu.</string>
+    <string name="external_editor_retry">Zkusit znovu</string>
+    <string name="external_download_unsupported">Tento soubor nelze předat systému ke stažení</string>
     <string name="notification_channel_name">Server VSCodroid</string>
     <string name="notification_channel_description">Udržuje spuštěný místní vývojový server</string>
     <string name="notification_title">VSCodroid běží</string>

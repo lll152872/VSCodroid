@@ -179,6 +179,23 @@ class TextContrastTest {
             checkNotNull(value) { "colors.xml declares no $name, which $ref names" }
             literal(value)
         }
+        // A rounded rectangle drawn under a label: what it paints is its solid
+        // colour, and that is the ground the label sits on. Only that shape of
+        // drawable is read here — a gradient or a selector has no single ground and
+        // has to be taught separately rather than guessed at.
+        ref.startsWith("@drawable/") -> {
+            val name = ref.removePrefix("@drawable/")
+            val file = File("src/main/res/drawable/$name.xml")
+            check(file.isFile) { "src/main/res/drawable/$name.xml does not exist, and $ref names it" }
+            val solid = Regex("""<solid\s+android:color="([^"]+)"""")
+                .find(file.readText())?.groupValues?.get(1)
+            checkNotNull(solid) {
+                "res/drawable/$name.xml fills no <solid> colour, so a label on it has no " +
+                    "ground this test can measure. Teach it what $ref paints before putting " +
+                    "text on one."
+            }
+            resolve(solid)
+        }
         else -> error(
             "cannot resolve $ref to a colour. Teach this test how before using it on a " +
                 "text, or the text goes unmeasured while everything stays green",

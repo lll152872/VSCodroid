@@ -47,7 +47,11 @@ class NoticeWiringTest {
         val toolchain = SourceScan.withoutComments(SourceScan.read("src/main/kotlin/com/vscodroid/ToolchainActivity.kt"))
         val splash = SourceScan.withoutComments(SourceScan.read("src/main/kotlin/com/vscodroid/SplashActivity.kt"))
 
-        assertEquals(33, Regex("""\bAppNotices\.showNotice\s*\(""").findAll(main).count())
+        // 37: the four notices the external-editor mode says out loud — a download
+        // it cannot hand to the platform, three ways that fails, and an address
+        // the editor cannot be opened at — came through here rather than as bare
+        // Toast calls, which is the rule this file exists to hold.
+        assertEquals(37, Regex("""\bAppNotices\.showNotice\s*\(""").findAll(main).count())
         assertEquals(2, Regex("""\bAppNotices\.showNotice\s*\(""").findAll(toolchain).count())
         assertEquals(3, Regex("""\bAppNotices\.showNotice\s*\(""").findAll(splash).count())
 
