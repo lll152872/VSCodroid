@@ -285,19 +285,20 @@ const parsedLocations = new Set(scriptsToParse.map((r) => `${r.rel}:${r.line}`))
 const mainActivityRawStrings = allRawStrings.filter((r) => MAIN_ACTIVITY_FILES.has(path.basename(r.rel)));
 assert.strictEqual(
     mainActivityRawStrings.length,
-    23,
-    `expected 23 total raw strings across MainActivity modules, found ${mainActivityRawStrings.length}`,
+    24,
+    `expected 24 total raw strings across MainActivity modules, found ${mainActivityRawStrings.length}`,
 );
-const mainActivityHtmlDocs = mainActivityRawStrings.filter((r) =>
-    /^\s*<(?:html|div)\b/i.test(r.body),
-);
+// A document this app renders itself can open with a doctype before the tag, which is
+// what the external editor's failure page does.
+const HTML_PAGE = /^\s*(?:<!doctype[^>]*>\s*)?<(?:html|div)\b/i;
+const mainActivityHtmlDocs = mainActivityRawStrings.filter((r) => HTML_PAGE.test(r.body));
 assert.strictEqual(
     mainActivityHtmlDocs.length,
-    3,
-    `expected 3 HTML fragment/document raw strings across MainActivity modules, found ${mainActivityHtmlDocs.length}`,
+    4,
+    `expected 4 HTML fragment/document raw strings across MainActivity modules, found ${mainActivityHtmlDocs.length}`,
 );
 for (const r of mainActivityRawStrings) {
-    if (/^\s*<(?:html|div)\b/i.test(r.body)) continue;
+    if (HTML_PAGE.test(r.body)) continue;
     assert(
         parsedLocations.has(`${r.rel}:${r.line}`),
         `${r.rel}:${r.line}(${r.enclosingFun || r.decl || 'raw-string'}) is a non-HTML raw string in MainActivity modules that is not covered by scriptsToParse`,
