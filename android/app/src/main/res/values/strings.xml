@@ -10,7 +10,6 @@
     <string name="open_button_description">Choose a folder to open as the workspace</string>
     <string name="workspace_picker_title">Open a folder</string>
     <string name="workspace_picker_recent">Recent: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (device folder)</string>
     <string name="workspace_picker_browse">Browse app folders…</string>
     <string name="workspace_picker_device">Pick a device folder…</string>
     <string name="workspace_picker_path">Enter a path…</string>

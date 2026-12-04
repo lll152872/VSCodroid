@@ -10,7 +10,6 @@
     <string name="open_button_description">Elegir una carpeta para abrirla como área de trabajo</string>
     <string name="workspace_picker_title">Abrir una carpeta</string>
     <string name="workspace_picker_recent">Reciente: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (carpeta del dispositivo)</string>
     <string name="workspace_picker_browse">Explorar carpetas de la aplicación…</string>
     <string name="workspace_picker_device">Elegir una carpeta del dispositivo…</string>
     <string name="workspace_picker_path">Introducir una ruta…</string>

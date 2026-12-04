@@ -10,7 +10,6 @@
     <string name="open_button_description">选择要作为工作区打开的文件夹</string>
     <string name="workspace_picker_title">打开文件夹</string>
     <string name="workspace_picker_recent">最近：%1$s</string>
-    <string name="workspace_picker_device_label">%1$s（设备文件夹）</string>
     <string name="workspace_picker_browse">浏览 App 目录…</string>
     <string name="workspace_picker_device">选择设备文件夹…</string>
     <string name="workspace_picker_path">输入路径…</string>

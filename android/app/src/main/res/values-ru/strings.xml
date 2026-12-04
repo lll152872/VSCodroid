@@ -10,7 +10,6 @@
     <string name="open_button_description">Выбрать папку, которая откроется как рабочая область</string>
     <string name="workspace_picker_title">Открыть папку</string>
     <string name="workspace_picker_recent">Недавние: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (папка устройства)</string>
     <string name="workspace_picker_browse">Просмотреть папки приложения…</string>
     <string name="workspace_picker_device">Выбрать папку устройства…</string>
     <string name="workspace_picker_path">Ввести путь…</string>

@@ -10,7 +10,6 @@
     <string name="open_button_description">Wybierz folder do otwarcia jako obszar roboczy</string>
     <string name="workspace_picker_title">Otwórz folder</string>
     <string name="workspace_picker_recent">Ostatnie: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (folder urządzenia)</string>
     <string name="workspace_picker_browse">Przeglądaj foldery aplikacji…</string>
     <string name="workspace_picker_device">Wybierz folder urządzenia…</string>
     <string name="workspace_picker_path">Wprowadź ścieżkę…</string>

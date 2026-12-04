@@ -10,7 +10,6 @@
     <string name="open_button_description">Escolher uma pasta para abrir como área de trabalho</string>
     <string name="workspace_picker_title">Abrir uma pasta</string>
     <string name="workspace_picker_recent">Recente: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (pasta do dispositivo)</string>
     <string name="workspace_picker_browse">Procurar pastas do app…</string>
     <string name="workspace_picker_device">Escolher uma pasta do dispositivo…</string>
     <string name="workspace_picker_path">Inserir um caminho…</string>

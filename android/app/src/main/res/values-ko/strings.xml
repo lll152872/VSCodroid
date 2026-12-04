@@ -10,7 +10,6 @@
     <string name="open_button_description">작업 공간으로 열 폴더 선택</string>
     <string name="workspace_picker_title">폴더 열기</string>
     <string name="workspace_picker_recent">최근: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (기기 폴더)</string>
     <string name="workspace_picker_browse">앱 폴더 찾아보기…</string>
     <string name="workspace_picker_device">기기 폴더 선택…</string>
     <string name="workspace_picker_path">경로 입력…</string>

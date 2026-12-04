@@ -10,7 +10,6 @@
     <string name="open_button_description">ワークスペースとして開くフォルダーを選択</string>
     <string name="workspace_picker_title">フォルダーを開く</string>
     <string name="workspace_picker_recent">最近: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (デバイスのフォルダー)</string>
     <string name="workspace_picker_browse">アプリのフォルダーを参照…</string>
     <string name="workspace_picker_device">デバイスのフォルダーを選択…</string>
     <string name="workspace_picker_path">パスを入力…</string>

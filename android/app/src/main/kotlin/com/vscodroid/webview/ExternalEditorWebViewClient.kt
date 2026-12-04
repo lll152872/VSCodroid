@@ -1,5 +1,6 @@
 package com.vscodroid.webview
 
+import android.annotation.SuppressLint
 import android.net.Uri
 import android.net.http.SslError
 import android.webkit.RenderProcessGoneDetail
@@ -24,6 +25,12 @@ import com.vscodroid.util.CrashReporter
  * everything else away, and say so when the connection fails instead of leaving
  * a blank window.
  */
+/*
+ * [onRenderProcessGone] is below, for the reason the sibling client's annotation
+ * gives: the renderer death is handled and the detector does not read the
+ * override. `VSCodroidWebViewClient` carries the same suppression.
+ */
+@SuppressLint("MissingOnRenderProcessGone")
 class ExternalEditorWebViewClient(
     /** Scheme, host and port of the editor. Read per navigation, so a changed address takes effect. */
     private val editorOrigin: () -> Uri?,
@@ -34,7 +41,7 @@ class ExternalEditorWebViewClient(
     /** Why the page could not be loaded; the text the failure page shows. */
     private val onMainFrameError: (String) -> Unit,
     /** The renderer died. Answered true, because the alternative is this app dying with it. */
-    private val onRenderProcessGone: () -> Unit,
+    private val onRendererDied: () -> Unit,
 ) : WebViewClient() {
 
     /**
@@ -44,9 +51,9 @@ class ExternalEditorWebViewClient(
      * the same place, so a crash in the editor costs a reload rather than the
      * session.
      */
-    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail?): Boolean {
-        detail?.let { CrashReporter.recordRendererDeath(view.context, it) }
-        onRenderProcessGone()
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        CrashReporter.recordRendererDeath(view.context, detail)
+        onRendererDied()
         return true
     }
 

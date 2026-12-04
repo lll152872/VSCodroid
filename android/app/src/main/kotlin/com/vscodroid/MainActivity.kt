@@ -2007,7 +2007,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
                     onMainFrameError = { detail ->
                         showExternalEditorFailure(externalEditorUrl().orEmpty(), detail)
                     },
-                    onRenderProcessGone = { recreateWebView() },
+                    onRendererDied = { recreateWebView() },
                 )
                 loadExternalEditor(wv)
             } else {
@@ -2036,7 +2036,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
      * does nothing is the state this listener exists to avoid.
      */
     private fun enqueueExternalDownload(url: String, contentDisposition: String?, mimeType: String?) {
-        val target = runCatching { Uri.parse(url) }.getOrNull()
+        val target = runCatching { url.toUri() }.getOrNull()
         val scheme = target?.scheme?.lowercase()
         if (target == null || (scheme != "http" && scheme != "https")) {
             AppNotices.showNotice(this, getString(R.string.external_download_unsupported), Toast.LENGTH_LONG)
@@ -2394,7 +2394,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             ?.takeIf { it.isNotEmpty() }
 
     private fun externalEditorOrigin(): Uri? =
-        externalEditorUrl()?.let { address -> runCatching { Uri.parse(address) }.getOrNull() }
+        externalEditorUrl()?.let { address -> runCatching { address.toUri() }.getOrNull() }
 
     /**
      * The key row's injector for an editor with no bridge behind it.
@@ -2511,7 +2511,7 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
             }
         }.trim()
         val withScheme = if (folded.contains("://")) folded else "http://$folded"
-        val uri = runCatching { Uri.parse(withScheme) }.getOrNull() ?: return null
+        val uri = runCatching { withScheme.toUri() }.getOrNull() ?: return null
         val scheme = uri.scheme?.lowercase() ?: return null
         if (scheme != "http" && scheme != "https") return null
         val host = uri.host.orEmpty()

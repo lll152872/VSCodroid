@@ -10,7 +10,6 @@
     <string name="open_button_description">Çalışma alanı olarak açılacak klasörü seçin</string>
     <string name="workspace_picker_title">Klasör aç</string>
     <string name="workspace_picker_recent">Son kullanılan: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (cihaz klasörü)</string>
     <string name="workspace_picker_browse">Uygulama klasörlerine göz at…</string>
     <string name="workspace_picker_device">Cihaz klasörü seç…</string>
     <string name="workspace_picker_path">Bir yol girin…</string>

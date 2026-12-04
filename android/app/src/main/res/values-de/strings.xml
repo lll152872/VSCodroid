@@ -10,7 +10,6 @@
     <string name="open_button_description">Einen Ordner als Arbeitsbereich öffnen</string>
     <string name="workspace_picker_title">Ordner öffnen</string>
     <string name="workspace_picker_recent">Zuletzt: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (Geräteordner)</string>
     <string name="workspace_picker_browse">App-Ordner durchsuchen…</string>
     <string name="workspace_picker_device">Geräteordner auswählen…</string>
     <string name="workspace_picker_path">Pfad eingeben…</string>

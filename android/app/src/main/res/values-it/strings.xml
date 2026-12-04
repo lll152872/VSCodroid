@@ -10,7 +10,6 @@
     <string name="open_button_description">Scegli una cartella da aprire come area di lavoro</string>
     <string name="workspace_picker_title">Apri una cartella</string>
     <string name="workspace_picker_recent">Recenti: %1$s</string>
-    <string name="workspace_picker_device_label">%1$s (cartella del dispositivo)</string>
     <string name="workspace_picker_browse">Sfoglia le cartelle dell\'app…</string>
     <string name="workspace_picker_device">Scegli una cartella del dispositivo…</string>
     <string name="workspace_picker_path">Immettere un percorso…</string>
