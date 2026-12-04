@@ -1668,10 +1668,25 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // The keyboard the extra key row stood aside for is gone, a Bluetooth one
         // asleep or unpaired, and the soft keyboard is what is left. A touch would
         // bring the row back, but the person may well carry on typing on the screen.
-        if (newConfig.keyboard == Configuration.KEYBOARD_NOKEYS) {
-            extraKeyRow?.hiddenForHardwareKeyboard = false
-        }
+        // A keyboard attached the other way round is the same answer in advance:
+        // while one is there the row stays away, without waiting for a key.
+        extraKeyRow?.hiddenForHardwareKeyboard =
+            newConfig.keyboard != Configuration.KEYBOARD_NOKEYS
     }
+
+    /**
+     * Whether a keyboard other than the screen's is attached.
+     *
+     * The platform answers [Configuration.KEYBOARD_NOKEYS] for a device whose only
+     * keyboard is the screen, and something else for a cover, a dock or a paired
+     * Bluetooth keyboard that is awake. The extra key row repeats keys such a
+     * keyboard already has, so while one is attached the row stays away, and a
+     * finger on the screen does not bring it back: with the keyboard in front of
+     * them, the touch is how someone places the caret. `VSCodroid: Toggle Extra
+     * Key Row` is still there for the case where they want it anyway.
+     */
+    private fun hardwareKeyboardAttached(): Boolean =
+        resources.configuration.keyboard != Configuration.KEYBOARD_NOKEYS
 
     private var keyboardCompositionTurn = 0
 
@@ -2283,6 +2298,9 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
         // Before the first inset dispatch, so a row the user hid never flashes up
         // with the first keyboard of the session.
         extraKeyRow?.hiddenByUser = workspacePrefs.getBoolean(KEY_EXTRA_KEY_ROW_HIDDEN, false)
+        // Same reason, for a keyboard that is already attached: the row waits for
+        // the first run of typing otherwise, and one frame of it is enough to see.
+        extraKeyRow?.hiddenForHardwareKeyboard = hardwareKeyboardAttached()
         // The touch menu script refuses a menu focus only while the soft keyboard
         // is up, which is the one state where moving focus resizes the window.
         // The keyboard guard holds the keyboard down again once it has gone.
@@ -2715,7 +2733,8 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
      * Gives the extra key row back when a finger leaves the screen after a run of
      * typing on a hardware keyboard. A finger on the screen is the way back to the
      * soft keyboard; a mouse click or a touchpad on a keyboard cover is not, and
-     * [HardwareTyping.isScreenTouch] leaves those out.
+     * [HardwareTyping.isScreenTouch] leaves those out. While a hardware keyboard is
+     * attached at all the row stays away: see [hardwareKeyboardAttached].
      *
      * At the lift, and after the event was delivered. The row takes its height out
      * of the page, so bringing it back at the first contact moved everything that
@@ -2729,7 +2748,9 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         val handled = super.dispatchTouchEvent(ev)
         noteEdgeBackGesture(ev)
-        if (ev.actionMasked == MotionEvent.ACTION_UP && HardwareTyping.isScreenTouch(ev.source)) {
+        if (ev.actionMasked == MotionEvent.ACTION_UP && HardwareTyping.isScreenTouch(ev.source) &&
+            !hardwareKeyboardAttached()
+        ) {
             extraKeyRow?.hiddenForHardwareKeyboard = false
         }
         return handled
