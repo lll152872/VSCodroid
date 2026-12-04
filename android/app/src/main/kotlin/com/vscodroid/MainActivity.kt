@@ -22,6 +22,8 @@ import android.provider.DocumentsContract
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import android.hardware.input.InputManager
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -1201,12 +1203,18 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
 
     override fun onPause() {
         super.onPause()
+        getSystemService(InputManager::class.java)?.unregisterInputDeviceListener(inputDeviceListener)
         // A window that is leaving is not one to answer yes for.
         endTextEditorHold()
     }
 
     override fun onResume() {
         super.onResume()
+        // A keyboard plugged in while the app was away is attached by the time
+        // this runs, and the row is answered from the devices rather than waited
+        // for.
+        getSystemService(InputManager::class.java)?.registerInputDeviceListener(inputDeviceListener, null)
+        answerHardwareKeyboard()
         // The warm half of the repair in onCreate. This activity is singleTask,
         // so a launcher tap on a live task brings it forward without creating
         // it, and a callback intent lands in onNewIntent; neither passes
@@ -1677,16 +1685,45 @@ class MainActivity : AppCompatActivity(), BlockingNoticeHost {
     /**
      * Whether a keyboard other than the screen's is attached.
      *
-     * The platform answers [Configuration.KEYBOARD_NOKEYS] for a device whose only
-     * keyboard is the screen, and something else for a cover, a dock or a paired
-     * Bluetooth keyboard that is awake. The extra key row repeats keys such a
-     * keyboard already has, so while one is attached the row stays away, and a
-     * finger on the screen does not bring it back: with the keyboard in front of
-     * them, the touch is how someone places the caret. `VSCodroid: Toggle Extra
-     * Key Row` is still there for the case where they want it anyway.
+     * The configuration answers this for a cover or a dock, and not for every
+     * keyboard: a Lenovo keyboard pack leaves it at [Configuration.KEYBOARD_NOKEYS]
+     * while it is plugged in, so the row stood there for the whole session. The
+     * input devices are the other half of the answer, and the half that changes
+     * without a configuration change, which is why [inputDeviceListener] watches
+     * them: a device that is not virtual, says it is a keyboard, and has the keys
+     * of one. That last test is what keeps the volume keys, the pen and the
+     * touchscreen out, all of which report a keyboard source.
+     *
+     * The extra key row repeats keys such a keyboard already has, so while one is
+     * attached the row stays away, and a finger on the screen does not bring it
+     * back: with the keyboard in front of them, the touch is how someone places
+     * the caret. `VSCodroid: Toggle Extra Key Row` is still there for the case
+     * where they want it anyway.
      */
-    private fun hardwareKeyboardAttached(): Boolean =
-        resources.configuration.keyboard != Configuration.KEYBOARD_NOKEYS
+    private fun hardwareKeyboardAttached(): Boolean {
+        if (resources.configuration.keyboard != Configuration.KEYBOARD_NOKEYS) return true
+        val input = getSystemService(InputManager::class.java) ?: return false
+        return input.inputDeviceIds.any { id ->
+            val device = input.getInputDevice(id) ?: return@any false
+            !device.isVirtual &&
+                (device.sources and InputDevice.SOURCE_KEYBOARD) != 0 &&
+                device.hasKeys(KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_Z, KeyEvent.KEYCODE_ENTER).all { it }
+        }
+    }
+
+    /**
+     * A keyboard that arrives or leaves mid-session. A configuration change does
+     * not always come with it, so the row is answered again from the devices.
+     */
+    private val inputDeviceListener = object : InputManager.InputDeviceListener {
+        override fun onInputDeviceAdded(deviceId: Int) = answerHardwareKeyboard()
+        override fun onInputDeviceRemoved(deviceId: Int) = answerHardwareKeyboard()
+        override fun onInputDeviceChanged(deviceId: Int) = answerHardwareKeyboard()
+    }
+
+    private fun answerHardwareKeyboard() {
+        extraKeyRow?.hiddenForHardwareKeyboard = hardwareKeyboardAttached()
+    }
 
     private var keyboardCompositionTurn = 0
 
